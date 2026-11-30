@@ -76,3 +76,44 @@
     });
   });
 })();
+// Simpler layout for first-time viewers (Zuber, 30 Nov: "simplify the layout", no summary text).
+// Explanations hidden behind one toggle; secondary cards folded into collapsible sections. Data and logic unchanged.
+(function () {
+  if (window.__lvLayout) return; window.__lvLayout = 1;
+  const root = document.querySelector('.lv'); if (!root) return;
+  const st = document.createElement('style');
+  st.textContent = '.lv:not(.lv-explain) .lv-note{display:none}' +
+    '.lv-help{appearance:none;background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:2px 12px;font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);cursor:pointer;margin:0 0 4px auto;align-self:center}' +
+    '.lv-tabs{position:sticky;top:0;z-index:3;background:var(--color-bg,var(--color-panel));align-items:flex-end}' +
+    '.lv-sec>summary .d{display:none}.lv-explain .lv-sec>summary .d{display:block}' +
+    '#targets [data-draw="tg-tiles"]{display:none}.lv-sub2{border:0;border-top:1px solid var(--color-border-line);border-radius:0;background:none}.lv-sub2>summary{padding-left:0;padding-right:0}';
+  document.head.appendChild(st);
+  const nav = root.querySelector('.lv-tabs');
+  if (nav) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lv-help'; b.textContent = 'Show explanations';
+    b.addEventListener('click', () => { const on = root.classList.toggle('lv-explain'); b.textContent = on ? 'Hide explanations' : 'Show explanations'; });
+    nav.appendChild(b);
+  }
+  const card = (id) => { const e = root.querySelector('#' + id); return e ? (e.parentElement && e.parentElement.classList.contains('lv-grid') && e.parentElement.children.length <= 2 ? e.parentElement : e) : null; };
+  const fold = (title, desc, els, anchor) => {
+    els = els.filter(Boolean); if (!els.length || !anchor) return null;
+    const d = document.createElement('details'); d.className = 'lv-sec';
+    const s = document.createElement('summary'); const t = document.createElement('span'); t.className = 't'; t.textContent = title; const x = document.createElement('span'); x.className = 'd'; x.textContent = desc; s.append(t, x); d.appendChild(s);
+    anchor.after(d); els.forEach((e) => d.appendChild(e)); return d;
+  };
+  // Today tab: headline tiles, target vs achievement, sales by channel; the rest folded
+  const today = root.querySelector('#today');
+  if (today) {
+    const tg = root.querySelector('#targets'), ch = root.querySelector('#channels');
+    const f1 = fold('Orders and trend', 'Orders and net sales by channel and store, net sales through the day, online sales by category', [ch, card('trend')], tg);
+    fold('Stock', 'Bestseller stock alerts, stock by category and store closing stock', [root.querySelector('#alerts'), card('stockcat')], f1 || tg);
+  }
+  // Marketing tab: Website & Meta first; the all-platform run rate / spend / at-a-glance cards folded
+  const wm = root.querySelector('#wm');
+  if (wm) {
+    const h = [...wm.querySelectorAll('h2')].find((e) => /^Day by day/.test(e.textContent));
+    const tw = h && h.nextElementSibling;
+    if (h && tw) { const d = fold(h.textContent, 'From the pre-sale start on 18 Nov to the close on 7 Dec', [tw], h); if (d) d.classList.add('lv-sub2'); h.remove(); }
+    fold('Run rate and total ad spend (Meta + Google)', 'BFS run rate by channel, ad spend vs the phased plan, MER and ROAS at a glance', [root.querySelector('#runrate'), root.querySelector('#spend27'), root.querySelector('#glance')], wm);
+  }
+})();
