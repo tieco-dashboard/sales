@@ -31,7 +31,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       if (!D) return {status: 'loading', data: [], meta: []};
       var d = D[id]; return d ? {status: 'ok', data: d, columns: Object.keys(d[0] || {}), meta: []} : {status: 'missing', data: [], meta: []};
     },
-    calc: function(id, o){ defs.push([id, o]); calcs[id] = null; },
+    calc: function(id, o){ defs.push([id, o]); calcs[id] = null; if (D) { try { calcs[id] = o.fn.apply(null, o.inputs.map(function(i){ return (i in calcs) ? calcs[i] : (D[i] || []); })); } catch(e){ console.error(id, e); } setTimeout(runAll, 0); } },
     draw: function(id, fn){ draws.push([id, fn]); if (D) runDraw(id, fn); },
     onData: function(fn){ datas.push(fn); },
     params: function(){ return P; }, setParams: function(o){ Object.keys(o).forEach(function(k){ if (o[k] == null || o[k] === '') delete P[k]; else P[k] = o[k]; }); runAll(); }, resetParams: function(){ P = {}; runAll(); }, refresh: function(){}, loader: function(){},
@@ -117,7 +117,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <h1>TIECO Live Sales &amp; Marketing</h1>
     <p class="lv-sub">Team view. Online from Unicommerce, stores from Logic ERP, ads from Meta and Google Ads. Net = excl. GST, after actual returns. Updated every hour during BFS, then daily. Last update: <b id="gh-asof">—</b>.</p>
   </header>
-  <p class="lv-take" id="takeaway">Today so far: net sales <b data-draw="tk-net" data-source="summary" data-field="total_lakh" data-row="0">—</b> lakh excl. GST, <b data-draw="tk-ly" data-source="vs_ly">—</b> of last year's BFS day 1 full-day total, with <b data-draw="tk-spend" data-source="ads_tot" data-field="spend_today" data-row="0">—</b> lakh of ad spend.</p>
+  <p class="lv-take" id="takeaway">Today so far: net sales <b data-draw="tk-net" data-source="summary" data-field="total_lakh" data-row="0">—</b> lakh excl. GST, <b data-draw="tk-ly" data-source="vs_ly">—</b> of last year's same sale day full-day total, with <b data-draw="tk-spend" data-source="ads_tot" data-field="spend_today" data-row="0">—</b> lakh of ad spend.</p>
   <div class="tg-bn" id="bfs-banner" data-draw="tg-banner" data-source="chan_target chan_daily sales summary ly_hour ly_meta"></div>
   <nav class="lv-tabs" role="tablist" aria-label="Pages">
     <button class="lv-tab" role="tab" data-tab="today" aria-selected="true">Today (live)</button>
@@ -129,7 +129,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <div class="lv-tile"><span class="k">Total net sales (₹ lakh)</span><span class="v" data-draw="t-total" data-source="summary" data-field="total_lakh" data-row="0">—</span><span class="s">As of <span data-draw="t-asof">—</span></span></div>
       <div class="lv-tile"><span class="k">Online net (₹ lakh)</span><span class="v" data-draw="t-online" data-source="summary" data-field="online_lakh" data-row="0">—</span><span class="s"><span data-draw="t-orders" data-source="summary" data-field="online_orders" data-row="0">—</span> orders</span></div>
       <div class="lv-tile"><span class="k">Store net (₹ lakh)</span><span class="v" data-draw="t-store" data-source="summary" data-field="store_lakh" data-row="0">—</span><span class="s"><span data-draw="t-bills" data-source="summary" data-field="store_bills" data-row="0">—</span> bills, excl. Head Office</span></div>
-      <div class="lv-tile"><span class="k">vs LY BFS day 1 full day</span><span class="v" data-draw="t-ly" data-source="vs_ly">—</span><span class="s">LY ₹<span data-draw="t-lyv" data-source="summary" data-field="ly_day_lakh" data-row="0">—</span> lakh</span></div>
+      <div class="lv-tile"><span class="k">vs LY same sale day (full day)</span><span class="v" data-draw="t-ly" data-source="vs_ly">—</span><span class="s">LY ₹<span data-draw="t-lyv" data-source="summary" data-field="ly_day_lakh" data-row="0">—</span> lakh</span></div>
       <div class="lv-tile"><span class="k">Online stock, ATP (pcs)</span><span class="v" data-draw="t-atp" data-source="summary" data-field="online_atp" data-row="0">—</span><span class="s">Good + Virtual, clothing</span></div>
       <div class="lv-tile"><span class="k">Store stock (pcs)</span><span class="v" data-draw="t-ss" data-source="summary" data-field="store_stock" data-row="0">—</span><span class="s">₹<span data-draw="t-ssm" data-source="summary" data-field="store_stock_mrp_cr" data-row="0">—</span> Cr at MRP</span></div>
     </div>
@@ -258,7 +258,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script>
 window.lvF = {L2: d3.format(',.2f'), N: d3.format(',.0f'), P: d3.format('.0%'), P1: d3.format('.1%'), X: d3.format('.1f')};
 window.lvTime = (s) => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); };
-dash.calc('vs_ly', {inputs: ['summary'], title: 'Share of last year BFS day 1', description: "Today's total net sales ÷ last year's BFS day 1 full-day net sales.", fn: (summary) => summary[0] && +summary[0].ly_day_lakh ? +summary[0].total_lakh / +summary[0].ly_day_lakh : null});
+dash.calc('vs_ly', {inputs: ['summary'], title: 'Share of last year same sale day', description: "Today's total net sales ÷ last year's same sale day full-day net sales.", fn: (summary) => summary[0] && +summary[0].ly_day_lakh ? +summary[0].total_lakh / +summary[0].ly_day_lakh : null});
 dash.calc('ads_tot', {inputs: ['ads', 'sales'], title: 'Ad totals', description: 'Meta + Google; MER = website (Shopify) net sales ÷ total spend; budget used = MTD spend ÷ BFS budget.', fn: (ads, sales) => {
   const s = (k) => ads.reduce((a, r) => a + (+r[k] || 0), 0);
   const web = sales.find((r) => r.channel === 'Shopify');
