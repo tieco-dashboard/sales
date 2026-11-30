@@ -7,7 +7,7 @@
   const ok = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
   const iso = (v) => v instanceof Date ? v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0') : String(v).slice(0, 10);
   const B0 = '2026-11-27', B1 = '2026-12-06';
-  const norm = (c) => c === 'Nykaa Fashion' ? 'Nykaa' : c;
+  const norm = (c) => c === 'Nykaa' ? 'Nykaa Fashion' : c;
   const K = ['net_lakh', 'returns_lakh', 'cogs_lakh', 'fees_lakh', 'logistics_lakh', 'marketing_lakh', 'contribution_lakh'];
   const sumUp = (rows) => { const o = {}; K.forEach((k) => { o[k] = rows.reduce((a, r) => a + (+r[k] || 0), 0); }); const after = o.net_lakh - o.returns_lakh;
     o.after = after; o.pgp = after ? (after - o.cogs_lakh) / after : null; o.cm_pct = after ? o.contribution_lakh / after : null; o.mkt_pct = after ? o.marketing_lakh / after : null; o.costs = o.fees_lakh + o.logistics_lakh; return o; };
@@ -55,7 +55,7 @@
       line((c.bfs ? 'Day ' : '') + n + (d.est ? '*' : ''), fmtD(d.date) + (d.now ? ' (till ' + c.tm.split(', ').pop() + ')' : ''), d, {run, cls: d.now ? 'now' : ''}); });
     line(c.perLabel, fmtD(c.start) + ' → ' + c.tm, c.tP, {cls: 'tot'});
   });
-  dash.draw('gp-days-note', (el) => { const c = window.gpCalc(); el.textContent = !c ? '—' : '₹ lakh. Finished days are final; today is up to ' + c.tm + '. Net sales are after actual returns. Money in pocket = net sales − product cost − channel fees and PG − shipping and packing − marketing (all ad spend charged to the website); fixed costs not deducted.' + (c.days.some((d) => d.est) ? ' * Day 1 is estimated from the 10:18 pm reading, scaled to the final day sales and final ad spend; the next run replaces it with the exact figure.' : ''); });
+  dash.draw('gp-days-note', (el) => { const c = window.gpCalc(); el.textContent = !c ? '—' : '₹ lakh. Finished days are final; today is up to ' + c.tm + '. Net sales are after actual returns. Money in pocket = net sales − product cost − channel fees and PG − shipping and packing − marketing (all ad spend charged to the website); fixed costs not deducted.' + (c.days.some((d) => d.est) ? ' * Estimated day: website costs rebuilt from a late reading of that day, scaled to the final day sales and final ad spend; a full-day pull replaces it.' : ''); });
   const perOf = () => ((dash.params() || {}).gp_per === 'bfs' ? 'bfs' : 'today');
   dash.draw('gp-ch-h', (el) => { const c = window.gpCalc(); el.textContent = 'GP by channel and store, ' + (perOf() === 'bfs' && c ? c.perLabel.replace(' (27 Nov →)', '') : 'today'); });
   dash.draw('gp-wf-h', (el) => { const c = window.gpCalc(); el.textContent = 'From net sales to money in pocket, ' + (perOf() === 'bfs' && c ? c.perLabel.replace(' (27 Nov →)', '') : 'today') + ' (₹ lakh)'; });

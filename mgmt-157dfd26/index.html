@@ -31,7 +31,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       if (!D) return {status: 'loading', data: [], meta: []};
       var d = D[id]; return d ? {status: 'ok', data: d, columns: Object.keys(d[0] || {}), meta: []} : {status: 'missing', data: [], meta: []};
     },
-    calc: function(id, o){ defs.push([id, o]); calcs[id] = null; },
+    calc: function(id, o){ defs.push([id, o]); calcs[id] = null; if (D) { try { calcs[id] = o.fn.apply(null, o.inputs.map(function(i){ return (i in calcs) ? calcs[i] : (D[i] || []); })); } catch(e){ console.error(id, e); } setTimeout(runAll, 0); } },
     draw: function(id, fn){ draws.push([id, fn]); if (D) runDraw(id, fn); },
     onData: function(fn){ datas.push(fn); },
     params: function(){ return P; }, setParams: function(o){ Object.keys(o).forEach(function(k){ if (o[k] == null || o[k] === '') delete P[k]; else P[k] = o[k]; }); runAll(); }, resetParams: function(){ P = {}; runAll(); }, refresh: function(){}, loader: function(){},
@@ -132,7 +132,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <div class="lv-tile"><span class="k">Total net sales (₹ lakh)</span><span class="v" data-draw="t-total" data-source="summary" data-field="total_lakh" data-row="0">—</span><span class="s">As of <span data-draw="t-asof">—</span></span></div>
       <div class="lv-tile"><span class="k">Online net (₹ lakh)</span><span class="v" data-draw="t-online" data-source="summary" data-field="online_lakh" data-row="0">—</span><span class="s"><span data-draw="t-orders" data-source="summary" data-field="online_orders" data-row="0">—</span> orders</span></div>
       <div class="lv-tile"><span class="k">Store net (₹ lakh)</span><span class="v" data-draw="t-store" data-source="summary" data-field="store_lakh" data-row="0">—</span><span class="s"><span data-draw="t-bills" data-source="summary" data-field="store_bills" data-row="0">—</span> bills, excl. Head Office</span></div>
-      <div class="lv-tile"><span class="k">vs LY BFS day 1 full day</span><span class="v" data-draw="t-ly" data-source="vs_ly">—</span><span class="s">LY ₹<span data-draw="t-lyv" data-source="summary" data-field="ly_day_lakh" data-row="0">—</span> lakh</span></div>
+      <div class="lv-tile"><span class="k">vs LY same sale day (full day)</span><span class="v" data-draw="t-ly" data-source="vs_ly">—</span><span class="s">LY ₹<span data-draw="t-lyv" data-source="summary" data-field="ly_day_lakh" data-row="0">—</span> lakh</span></div>
       <div class="lv-tile"><span class="k">Online stock, ATP (pcs)</span><span class="v" data-draw="t-atp" data-source="summary" data-field="online_atp" data-row="0">—</span><span class="s">Good + Virtual, clothing</span></div>
       <div class="lv-tile"><span class="k">Store stock (pcs)</span><span class="v" data-draw="t-ss" data-source="summary" data-field="store_stock" data-row="0">—</span><span class="s">₹<span data-draw="t-ssm" data-source="summary" data-field="store_stock_mrp_cr" data-row="0">—</span> Cr at MRP</span></div>
     </div>
@@ -302,7 +302,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="img.js?v=55f88cb8"></script>
 <script src="tg.js?v=e39791e2"></script>
 <script src="rr.js?v=967a642f"></script>
-<script src="gp.js?v=920a0628"></script>
+<script src="gp.js?v=642c6dfe"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.
 (function () {
@@ -315,7 +315,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script>
 window.lvF = {L2: d3.format(',.2f'), N: d3.format(',.0f'), P: d3.format('.0%'), P1: d3.format('.1%'), X: d3.format('.1f')};
 window.lvTime = (s) => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); };
-dash.calc('vs_ly', {inputs: ['summary'], title: 'Share of last year BFS day 1', description: "Today's total net sales ÷ last year's BFS day 1 full-day net sales.", fn: (summary) => summary[0] && +summary[0].ly_day_lakh ? +summary[0].total_lakh / +summary[0].ly_day_lakh : null});
+dash.calc('vs_ly', {inputs: ['summary'], title: 'Share of last year same sale day', description: "Today's total net sales ÷ last year's same sale day full-day net sales.", fn: (summary) => summary[0] && +summary[0].ly_day_lakh ? +summary[0].total_lakh / +summary[0].ly_day_lakh : null});
 dash.calc('cm_pct', {inputs: ['summary'], title: 'Money in pocket %', description: 'Contribution ÷ net sales after actual returns.', fn: (summary) => summary[0] && +summary[0].net_after_returns_lakh ? +summary[0].contribution_lakh / +summary[0].net_after_returns_lakh : null});
 dash.calc('gp_tot', {inputs: ['gp'], title: 'GP totals', description: 'Sum of every channel and store row; product GP = (net after returns − product cost) ÷ net after returns.', fn: (gp) => {
   const s = (k) => gp.reduce((a, r) => a + (+r[k] || 0), 0);
