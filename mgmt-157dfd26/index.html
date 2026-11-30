@@ -196,6 +196,15 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   </section>
 
   <section class="lv-page" id="mkt" data-page="mkt" hidden>
+    <div class="lv-card" id="wm"><h2>Website &amp; Meta: BFS so far</h2>
+      <p class="lv-note" data-draw="wm-note" data-source="spend_daily ads">—</p>
+      <div class="lv-tiles" data-draw="wm-tiles" data-source="spend_daily ads"></div>
+      <h2>Today</h2>
+      <div class="lv-tiles" data-draw="wm-today" data-source="spend_daily ads"></div>
+      <h2>Day by day: Meta spend and website sales vs plan</h2>
+      <div class="lv-tw"><table class="tg-bn-t"><thead><tr><th class="l">Date</th><th class="l">Day</th><th class="l">Phase</th><th>Meta plan ₹ L</th><th>Meta spent ₹ L</th><th>% of plan</th><th>Ads Manager ROAS</th><th>ROAS target</th><th>Website target ₹ L</th><th>Website sales ₹ L</th><th>% of target</th><th>Website ₹ per ₹1 Meta</th><th>Plan</th></tr></thead><tbody data-draw="wm-days" data-source="spend_daily ads"></tbody></table></div>
+      <h2>Today's Meta campaigns</h2>
+      <div class="lv-tw" style="max-height:24rem"><table><thead><tr><th class="l">Campaign</th><th class="l">Status</th><th>Spent ₹</th><th>Purchases</th><th>Purchase value ₹</th><th>ROAS</th><th>Cost / purchase ₹</th><th class="l">Read</th></tr></thead><tbody data-draw="wm-camps" data-source="spend_daily ads campaigns"></tbody></table></div></div>
     <div class="lv-card" id="runrate"><h2 data-draw="rr-title" data-source="chan_target chan_daily sales summary ly_hour ly_meta">BFS run rate: where we stand</h2>
       <div class="lv-tiles" data-draw="rr-tiles" data-source="chan_target chan_daily sales summary ly_hour ly_meta spend_daily ads"></div>
       <div class="lv-tw"><table><thead><tr><th class="l">Channel</th><th>Target</th><th>Achieved</th><th>vs plan till now</th><th>Current run rate / day</th><th>Plan run rate / day (days left)</th><th>Required run rate / day</th><th>Lift needed</th><th>Projected at current pace</th><th>Projected vs target</th></tr></thead><tbody data-draw="rr-body" data-source="chan_target chan_daily sales summary ly_hour ly_meta"></tbody></table></div>
@@ -302,6 +311,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="img.js?v=55f88cb8"></script>
 <script src="tg.js?v=e39791e2"></script>
 <script src="rr.js?v=967a642f"></script>
+<script src="wm.js?v=cbfd7242"></script>
 <script src="gp.js?v=642c6dfe"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.
