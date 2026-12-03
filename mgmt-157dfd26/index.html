@@ -123,6 +123,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <button class="lv-tab" role="tab" data-tab="today" aria-selected="true">Today (live)</button>
     <button class="lv-tab" role="tab" data-tab="ly" aria-selected="false">BFS vs last year</button>
     <button class="lv-tab" role="tab" data-tab="gp" aria-selected="false">Management GP</button>
+    <button class="lv-tab" role="tab" data-tab="ful" aria-selected="false">Orders &amp; fulfilment</button>
     <button class="lv-tab" role="tab" data-tab="mkt" aria-selected="false">Marketing</button>
     <button class="lv-tab" role="tab" data-tab="fy" aria-selected="false">Sales &amp; inventory (FY)</button>
   </nav>
@@ -301,6 +302,26 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <div class="lv-tw" style="max-height:40rem"><table data-source="campaigns" data-row-key="id"><thead><tr><th class="l" data-field="platform">Platform</th><th class="l" data-field="campaign">Campaign</th><th class="l" data-field="focus">Focus</th><th data-field="spend">Spend ₹</th><th data-field="purchases">Purchases</th><th data-field="revenue">Revenue ₹</th><th data-field="roas">ROAS</th><th data-field="cpa">Cost / purchase ₹</th><th class="l">Do</th></tr></thead><tbody data-draw="b-camp"></tbody></table></div></div>
     </details>
   </section>
+  <section class="lv-page" id="ful" data-page="ful" hidden>
+    <p class="lv-take" data-draw="ful-take" data-source="ful_kpi">—</p>
+    <div class="lv-tiles" data-draw="ful-tiles" data-source="ful_kpi"></div>
+    <div class="lv-card" id="ful-days"><h2>Where each day's orders are now (pieces, by order date)</h2>
+      <p class="lv-note">All sales channels, orders since 27 Nov. Shipped = dispatched, delivered or returned. Hover a bar for the count.</p>
+      <div class="lv-chart" data-draw="ful-day" data-source="ful_day" style="min-height:300px"></div>
+      <div class="lv-tw"><table><thead><tr><th class="l">Order date</th></tr></thead><tbody data-draw="ful-daytab" data-source="ful_day"></tbody></table></div></div>
+    <div class="lv-card" id="ful-pend"><h2>Pendency: open pieces by age and status</h2>
+      <p class="lv-note">Every open order line, whatever its order date. Ready to pick = stock allocated, not picked yet. Picking / packing = being picked, packed or waiting for the courier. Unfulfillable = no stock to allocate (mostly sold on virtual stock that has not arrived). Over 2 days in the warehouse or over 4 days unfulfillable is marked.</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Age</th></tr></thead><tbody data-draw="ful-age" data-source="ful_age"></tbody></table></div></div>
+    <div class="lv-card" id="ful-ch"><h2>By channel</h2>
+      <div class="lv-tw"><table><thead><tr><th class="l">Channel</th></tr></thead><tbody data-draw="ful-chan" data-source="ful_chan"></tbody></table></div></div>
+    <div class="lv-card" id="ful-st"><h2>Unfulfillable pieces by style</h2>
+      <p class="lv-note">₹ at selling price incl. GST. Good ATP now = good stock free to allocate; virtual ATP left = more pieces the website can still sell on virtual stock.</p>
+      <div class="lv-tools"><input type="search" class="lv-in" data-p="q_fuls" placeholder="Filter by style, size or reason (comma for several)" aria-label="Filter the unfulfillable styles"><select class="lv-in" data-p="s_fuls" aria-label="Sort"><option value="">Most pieces first</option><option value="old">Oldest first</option><option value="val">Highest value first</option></select><span class="lv-note" data-draw="ful-style-n"></span></div>
+      <div class="lv-tw" style="max-height:40rem"><table><thead><tr><th class="l" data-field="style">Style</th></tr></thead><tbody data-draw="ful-style" data-source="ful_style"></tbody></table></div></div>
+    <div class="lv-card" id="ful-lt"><h2>Delays in the warehouse: allocated but not shipped after 2 days</h2>
+      <div class="lv-tools"><input type="search" class="lv-in" data-p="q_full" placeholder="Filter by style or status" aria-label="Filter the delayed styles"><span class="lv-note" data-draw="ful-late-n"></span></div>
+      <div class="lv-tw" style="max-height:40rem"><table><thead><tr><th class="l" data-field="style">Style</th></tr></thead><tbody data-draw="ful-late" data-source="ful_late"></tbody></table></div></div>
+  </section>
   <section class="lv-page" id="fy" data-page="fy" hidden>
     <p class="lv-note">Sales vs the ₹45 Cr FY26-27 target, day wise, run rate and deficit, store KPIs, categories, inventory and articles. Net sales excl. GST; updated daily from the Uniware, POS, stock and footfall files (data date shown at the top of the section).</p>
     <iframe id="fy-frame" title="Sales and inventory, FY26-27" src="fy.html" style="width:100%;height:2600px;border:0;display:block;background:transparent"></iframe>
@@ -313,6 +334,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="rr.js?v=967a642f"></script>
 <script src="wm.js?v=39f9a430"></script>
 <script src="gp.js?v=642c6dfe"></script>
+<script src="ful.js?v=9c1be22e"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.
 (function () {
