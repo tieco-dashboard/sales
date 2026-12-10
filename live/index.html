@@ -117,6 +117,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <h1>TIECO Live Sales &amp; Marketing</h1>
     <p class="lv-sub">Team view. Online from Unicommerce, stores from Logic ERP, ads from Meta and Google Ads. Net = excl. GST, after actual returns. Updated every hour during BFS, then daily. Last update: <b id="gh-asof">—</b>.</p>
   </header>
+  <div id="data-health" role="alert" data-draw="health" data-source="summary" style="display:none;border:1px solid var(--color-bad,#c0392b);border-left-width:4px;border-radius:8px;padding:10px 14px;color:var(--color-bad,#c0392b);background:var(--color-panel,#fff);font-size:14px">—</div>
   <p class="lv-take" id="takeaway">Today so far: net sales <b data-draw="tk-net" data-source="summary" data-field="total_lakh" data-row="0">—</b> lakh excl. GST, <b data-draw="tk-ly" data-source="vs_ly">—</b> of last year's same sale day full-day total, with <b data-draw="tk-spend" data-source="ads_tot" data-field="spend_today" data-row="0">—</b> lakh of ad spend.</p>
   <div class="tg-bn" id="bfs-banner" data-draw="tg-banner" data-source="chan_target chan_daily sales summary ly_hour ly_meta"></div>
   <nav class="lv-tabs" role="tablist" aria-label="Pages">
@@ -265,6 +266,39 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="tg.js?v=e39791e2"></script>
 <script src="rr.js?v=967a642f"></script>
 <script src="wm.js?v=39f9a430"></script>
+<script>
+// Data health banner (Zuber, 10 Dec 2026): shows a red banner when the hourly refresh has not updated the
+// dashboard on time or a portal needs signing in. Reads summary.as_of (time of the numbers on screen) and
+// summary.login_needed (portals the last run found signed out, e.g. ["Uniware", "Logic"]).
+(function () {
+  const SLOTS = [7, 8 * 60 + 7, 9 * 60 + 7, 10 * 60 + 7, 11 * 60 + 7, 12 * 60 + 7, 13 * 60 + 7, 14 * 60 + 7, 15 * 60 + 7, 16 * 60 + 7, 17 * 60 + 7, 18 * 60 + 7, 19 * 60 + 7, 20 * 60 + 7, 21 * 60 + 7, 22 * 60 + 7, 23 * 60 + 7];
+  const istNow = () => { const d = new Date(); return new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000); };
+  // latest scheduled refresh (IST, minutes since midnight) that should have finished by now (45 min allowed)
+  const expectedSince = () => {
+    const n = istNow(); const mins = n.getHours() * 60 + n.getMinutes() - 45;
+    const base = new Date(n); base.setHours(0, 0, 0, 0);
+    const done = SLOTS.filter((s) => s <= mins);
+    if (done.length) return new Date(base.getTime() + done[done.length - 1] * 60000);
+    return new Date(base.getTime() - 864e5 + SLOTS[SLOTS.length - 1] * 60000); // yesterday 11:07 PM
+  };
+  const fmt = (d) => d.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
+  dash.draw('health', (el) => {
+    el.replaceChildren(); el.style.display = 'none';
+    const d = dash.data('summary'); if (d.status !== 'ok' || !d.data || !d.data[0]) return;
+    const r = d.data[0]; const asOf = new Date(r.as_of); if (isNaN(asOf)) return;
+    let need = r.login_needed; need = Array.isArray(need) ? need : need ? String(need).split(/\s*,\s*/) : []; need = need.filter(Boolean);
+    const asIst = new Date(asOf.getTime() + (330 + asOf.getTimezoneOffset()) * 60000);
+    const stale = asIst < new Date(expectedSince().getTime() - 15 * 60000);
+    if (!stale && !need.length) return;
+    const b = document.createElement('b'); b.textContent = stale ? 'Data not updated since ' + fmt(asOf) + '. ' : 'Some numbers are not current. ';
+    const s = document.createElement('span');
+    s.textContent = need.length
+      ? 'Login needed: ' + need.join(', ') + '. Sign in on Zuber’s laptop (Claude app browser); the next hourly refresh at :07 picks it up. Until then the numbers shown are from the last good refresh.'
+      : 'The hourly refresh has not run. Check that Zuber’s laptop is on with the Claude app open, and that Uniware and Logic are signed in.';
+    el.append(b, s); el.style.display = '';
+  });
+})();
+</script>
 <script>
 window.lvF = {L2: d3.format(',.2f'), N: d3.format(',.0f'), P: d3.format('.0%'), P1: d3.format('.1%'), X: d3.format('.1f')};
 window.lvTime = (s) => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); };
