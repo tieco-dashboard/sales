@@ -37,8 +37,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     params: function(){ return P; }, setParams: function(o){ Object.keys(o).forEach(function(k){ if (o[k] == null || o[k] === '') delete P[k]; else P[k] = o[k]; }); runAll(); }, resetParams: function(){ P = {}; runAll(); }, refresh: function(){}, loader: function(){},
     setLink: function(n){ try { history.replaceState(null, '', '#' + n); } catch(e){} }
   };
-  fetch('data.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-    D = j.datasets;
+  Promise.all([fetch('data.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }), fetch('coll.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })]).then(function(a){ var j = a[0];
+    D = j.datasets; Object.keys((a[1] || {}).datasets || {}).forEach(function(k){ D[k] = a[1].datasets[k]; });
     defs.forEach(function(x){ try { calcs[x[0]] = x[1].fn.apply(null, x[1].inputs.map(function(i){ return (i in calcs) ? calcs[i] : (D[i] || []); })); } catch(e){ console.error(x[0], e); } });
     var a = document.getElementById('gh-asof'); if (a) a.textContent = new Date(j.as_of).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
     runAll();
@@ -123,6 +123,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <button class="lv-tab" role="tab" data-tab="today" aria-selected="true">Today (live)</button>
     <button class="lv-tab" role="tab" data-tab="ly" aria-selected="false">BFS vs last year</button>
     <button class="lv-tab" role="tab" data-tab="gp" aria-selected="false">Management GP</button>
+    <button class="lv-tab" role="tab" data-tab="coll" aria-selected="false">Collections GP</button>
     <button class="lv-tab" role="tab" data-tab="ful" aria-selected="false">Orders &amp; fulfilment</button>
     <button class="lv-tab" role="tab" data-tab="mkt" aria-selected="false">Marketing</button>
     <button class="lv-tab" role="tab" data-tab="fy" aria-selected="false">Sales &amp; inventory (FY)</button>
@@ -173,6 +174,30 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <p class="lv-note">Tell Claude to change any rate and the next run uses it.</p>
       <div class="lv-tw"><table data-source="gp_params" data-row-key="item"><thead><tr><th class="l" data-field="item">Cost</th><th class="l" data-field="rule">How it is applied</th><th class="l" data-field="value">Rate</th></tr></thead><tbody data-draw="b-params"></tbody></table></div></div>
   </section>
+  <section class="lv-page" id="coll" data-page="coll" hidden>
+    <div class="lv-tools"><select class="lv-in" data-draw="coll-sel" aria-label="Collection" data-source="coll_meta"></select><span class="lv-cnt">Data up to <b data-draw="coll-asof" data-source="coll_meta" data-field="as_of" data-row="0">—</b></span></div>
+    <p class="lv-take" id="coll-take"><b data-draw="coll-name" data-source="coll_meta">—</b>: running realised GP from <span data-draw="coll-launch" data-source="coll_meta">—</span> to date, all channels and stores together and each one separately.</p>
+    <div class="lv-tiles" id="coll-tiles" data-draw="coll-tiles" data-source="coll_gp"></div>
+    <div class="lv-card" id="coll-channels" data-embeddable><h2>Realised GP by channel and store</h2>
+      <p class="lv-note">₹ lakh. Net sales are excl. GST, after cancellations and actual returns. Realised GP = net sales − product cost of the units kept. Channel fees, shipping and marketing are not deducted here; they are on the Management GP tab.</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Channel / store</th><th>Units kept</th><th>Net sales</th><th>Product cost</th><th>Realised GP</th><th>GP %</th><th>Share of sales</th><th>Online return rate</th></tr></thead><tbody data-draw="coll-ch" data-source="coll_gp"></tbody></table></div></div>
+    <div class="lv-grid">
+      <div class="lv-card" id="coll-running" data-embeddable><h2>Realised GP month by month and running GP %</h2>
+        <p class="lv-note">Bars: realised GP in the month (₹ lakh, left). Line: running GP % from the start to the end of that month (right).</p>
+        <div class="lv-chart" data-draw="coll-run" data-source="coll_gp" style="min-height:260px"></div></div>
+      <div class="lv-card" id="coll-months"><h2>Month by month</h2>
+        <p class="lv-note">₹ lakh. Running columns add up from the first month.</p>
+        <div class="lv-tw"><table><thead><tr><th class="l">Month</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>Running net sales</th><th>Running GP</th><th>Running GP %</th></tr></thead><tbody data-draw="coll-mon" data-source="coll_gp"></tbody></table></div></div>
+    </div>
+    <div class="lv-card" id="coll-list"><h2>All collections, 1 Apr 2026 to date</h2>
+      <p class="lv-note">₹ lakh. Click a row to open that collection above; click it again to go back to all collections. Launch shows the website launch date where the whole collection launched this year.</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Collection</th><th class="l">Launch</th><th>Styles sold</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP % blended</th><th>GP % website</th><th>GP % marketplaces</th><th>GP % stores</th></tr></thead><tbody data-draw="coll-all" data-source="coll_gp coll_meta"></tbody></table></div></div>
+    <div class="lv-card" id="coll-styles"><h2>Styles in this view</h2>
+      <div class="lv-tools"><input type="search" class="lv-in" data-p="q_csty" placeholder="Filter by style code or product (comma for several)" aria-label="Filter the styles"><select class="lv-in" data-p="s_csty" aria-label="Sort the styles"><option value="">Net sales: high to low</option><option value="gp:desc">Realised GP: high to low</option><option value="gpp:asc">GP %: low to high (₹25K+ sales)</option><option value="gpp:desc">GP %: high to low (₹25K+ sales)</option><option value="units:desc">Units: high to low</option></select><span class="lv-cnt" data-draw="coll-sty-cnt" data-source="coll_styles">—</span></div>
+      <p class="lv-note">₹ lakh. Product cost comes from the costing sheet (final cost incl. overheads) for <b data-draw="coll-cov" data-source="coll_meta">—</b> of these sales; the rest uses the cost price in Unicommerce or Logic.</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Style</th><th class="l">Product</th><th class="l">Collection</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>GP % online</th><th>GP % stores</th><th class="l">Cost from</th></tr></thead><tbody data-draw="coll-sty" data-source="coll_styles"></tbody></table></div></div>
+  </section>
+
 
   <section class="lv-page" id="ly" data-page="ly" hidden>
     <div class="lv-card" id="ly-head"><h2>BFS 2026 vs BFS 2025: website (Shopify)</h2>
@@ -334,6 +359,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="rr.js?v=967a642f"></script>
 <script src="wm.js?v=39f9a430"></script>
 <script src="gp.js?v=642c6dfe"></script>
+<script src="coll.js?v=413ed428"></script>
 <script src="ful.js?v=9c1be22e"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.
