@@ -179,8 +179,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <p class="lv-take" id="coll-take"><b data-draw="coll-name" data-source="coll_meta">—</b>: running realised GP from <span data-draw="coll-launch" data-source="coll_meta">—</span> to date, all channels and stores together and each one separately.</p>
     <div class="lv-tiles" id="coll-tiles" data-draw="coll-tiles" data-source="coll_gp"></div>
     <div class="lv-card" id="coll-channels" data-embeddable><h2>Realised GP by channel and store</h2>
-      <p class="lv-note">₹ lakh. Net sales are excl. GST, after cancellations and actual returns. Realised GP = net sales − product cost of the units kept. Channel fees, shipping and marketing are not deducted here; they are on the Management GP tab. Sold at % of MRP = selling price incl. GST ÷ MRP of the units kept (100% = full price; 60% = 40% off on average).</p>
-      <div class="lv-tw"><table><thead><tr><th class="l">Channel / store</th><th>Units kept</th><th>Net sales</th><th>Product cost</th><th>Realised GP</th><th>GP %</th><th>Sold at % of MRP</th><th>Share of sales</th><th>Online return rate</th></tr></thead><tbody data-draw="coll-ch" data-source="coll_gp"></tbody></table></div></div>
+      <p class="lv-note">₹ lakh. Net sales are excl. GST, after cancellations and actual returns. Realised GP = net sales − product cost of the units kept − marketplace commission (Myntra 8%, Nykaa 28%, Tata CLiQ 25%, Amazon 24% of the selling price incl. GST). Shipping, payment gateway and marketing are not deducted here; they are on the Management GP tab. Sold at % of MRP = selling price incl. GST ÷ MRP of the units kept (100% = full price; 60% = 40% off on average).</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Channel / store</th><th>Units kept</th><th>Net sales</th><th>Product cost</th><th>Marketplace commission</th><th>Realised GP</th><th>GP %</th><th>Sold at % of MRP</th><th>Share of sales</th><th>Online return rate</th></tr></thead><tbody data-draw="coll-ch" data-source="coll_gp"></tbody></table></div></div>
     <div class="lv-grid">
       <div class="lv-card" id="coll-running" data-embeddable><h2>Realised GP month by month and running GP %</h2>
         <p class="lv-note">Bars: realised GP in the month (₹ lakh, left). Line: running GP % from the start to the end of that month (right).</p>
@@ -359,7 +359,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="rr.js?v=967a642f"></script>
 <script src="wm.js?v=39f9a430"></script>
 <script src="gp.js?v=642c6dfe"></script>
-<script src="coll.js?v=f4bd3f5d"></script>
+<script src="coll.js?v=a97cf63d"></script>
 <script src="ful.js?v=9c1be22e"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.
