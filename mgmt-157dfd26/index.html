@@ -179,23 +179,23 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <p class="lv-take" id="coll-take"><b data-draw="coll-name" data-source="coll_meta">—</b>: running realised GP from <span data-draw="coll-launch" data-source="coll_meta">—</span> to date, all channels and stores together and each one separately.</p>
     <div class="lv-tiles" id="coll-tiles" data-draw="coll-tiles" data-source="coll_gp"></div>
     <div class="lv-card" id="coll-channels" data-embeddable><h2>Realised GP by channel and store</h2>
-      <p class="lv-note">₹ lakh. Net sales are excl. GST, after cancellations and actual returns. Realised GP = net sales − product cost of the units kept. Channel fees, shipping and marketing are not deducted here; they are on the Management GP tab.</p>
-      <div class="lv-tw"><table><thead><tr><th class="l">Channel / store</th><th>Units kept</th><th>Net sales</th><th>Product cost</th><th>Realised GP</th><th>GP %</th><th>Share of sales</th><th>Online return rate</th></tr></thead><tbody data-draw="coll-ch" data-source="coll_gp"></tbody></table></div></div>
+      <p class="lv-note">₹ lakh. Net sales are excl. GST, after cancellations and actual returns. Realised GP = net sales − product cost of the units kept. Channel fees, shipping and marketing are not deducted here; they are on the Management GP tab. Sold at % of MRP = selling price incl. GST ÷ MRP of the units kept (100% = full price; 60% = 40% off on average).</p>
+      <div class="lv-tw"><table><thead><tr><th class="l">Channel / store</th><th>Units kept</th><th>Net sales</th><th>Product cost</th><th>Realised GP</th><th>GP %</th><th>Sold at % of MRP</th><th>Share of sales</th><th>Online return rate</th></tr></thead><tbody data-draw="coll-ch" data-source="coll_gp"></tbody></table></div></div>
     <div class="lv-grid">
       <div class="lv-card" id="coll-running" data-embeddable><h2>Realised GP month by month and running GP %</h2>
         <p class="lv-note">Bars: realised GP in the month (₹ lakh, left). Line: running GP % from the start to the end of that month (right).</p>
         <div class="lv-chart" data-draw="coll-run" data-source="coll_gp" style="min-height:260px"></div></div>
       <div class="lv-card" id="coll-months"><h2>Month by month</h2>
         <p class="lv-note">₹ lakh. Running columns add up from the first month.</p>
-        <div class="lv-tw"><table><thead><tr><th class="l">Month</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>Running net sales</th><th>Running GP</th><th>Running GP %</th></tr></thead><tbody data-draw="coll-mon" data-source="coll_gp"></tbody></table></div></div>
+        <div class="lv-tw"><table><thead><tr><th class="l">Month</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>Sold at % of MRP</th><th>Running net sales</th><th>Running GP</th><th>Running GP %</th></tr></thead><tbody data-draw="coll-mon" data-source="coll_gp"></tbody></table></div></div>
     </div>
     <div class="lv-card" id="coll-list"><h2>All collections, 1 Apr 2026 to date</h2>
       <p class="lv-note">₹ lakh. Click a row to open it above; click it again to go back to all collections. A collection with more than one drop is also shown lot by lot (↳), numbered in launch order; collections that keep getting leftover styles (The Everyday Edit, The Summer Edit) stay as one. Launch is the day the lot went live on the website.</p>
-      <div class="lv-tw"><table><thead><tr><th class="l">Collection / launch lot</th><th class="l">Launch</th><th>Styles sold</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP % blended</th><th>GP % website</th><th>GP % marketplaces</th><th>GP % stores</th></tr></thead><tbody data-draw="coll-all" data-source="coll_gp coll_meta"></tbody></table></div></div>
+      <div class="lv-tw"><table><thead><tr><th class="l">Collection / launch lot</th><th class="l">Launch</th><th>Styles sold</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>Sold at % of MRP</th><th>GP % blended</th><th>GP % website</th><th>GP % marketplaces</th><th>GP % stores</th></tr></thead><tbody data-draw="coll-all" data-source="coll_gp coll_meta"></tbody></table></div></div>
     <div class="lv-card" id="coll-styles"><h2>Styles in this view</h2>
       <div class="lv-tools"><input type="search" class="lv-in" data-p="q_csty" placeholder="Filter by style code or product (comma for several)" aria-label="Filter the styles"><select class="lv-in" data-p="s_csty" aria-label="Sort the styles"><option value="">Net sales: high to low</option><option value="gp:desc">Realised GP: high to low</option><option value="gpp:asc">GP %: low to high (₹25K+ sales)</option><option value="gpp:desc">GP %: high to low (₹25K+ sales)</option><option value="units:desc">Units: high to low</option></select><span class="lv-cnt" data-draw="coll-sty-cnt" data-source="coll_styles">—</span></div>
       <p class="lv-note">₹ lakh. Product cost comes from the costing sheet (final cost incl. overheads) for <b data-draw="coll-cov" data-source="coll_meta">—</b> of these sales; the rest uses the cost price in Unicommerce or Logic.</p>
-      <div class="lv-tw"><table><thead><tr><th class="l">Style</th><th class="l">Product</th><th class="l">Collection / lot</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>GP % online</th><th>GP % stores</th><th class="l">Cost from</th></tr></thead><tbody data-draw="coll-sty" data-source="coll_styles"></tbody></table></div></div>
+      <div class="lv-tw"><table><thead><tr><th class="l">Style</th><th class="l">Product</th><th class="l">Collection / lot</th><th>Units kept</th><th>Net sales</th><th>Realised GP</th><th>GP %</th><th>Sold at % of MRP</th><th>GP % online</th><th>GP % stores</th><th class="l">Cost from</th></tr></thead><tbody data-draw="coll-sty" data-source="coll_styles"></tbody></table></div></div>
   </section>
 
 
@@ -359,7 +359,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 <script src="rr.js?v=967a642f"></script>
 <script src="wm.js?v=39f9a430"></script>
 <script src="gp.js?v=642c6dfe"></script>
-<script src="coll.js?v=652edbd1"></script>
+<script src="coll.js?v=f4bd3f5d"></script>
 <script src="ful.js?v=9c1be22e"></script>
 <script>
 // Sales & inventory tab: size the embedded page to its content so the whole page scrolls as one.

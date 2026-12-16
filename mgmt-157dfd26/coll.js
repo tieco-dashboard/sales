@@ -12,9 +12,9 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const mLab = (m) => MON[+String(m).slice(5, 7) - 1] + ' ' + String(m).slice(2, 4);
   const dLab = (d) => { const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: '2-digit'}); };
-  const sum = (rows) => { const o = {units: 0, net: 0, cost: 0, ret: 0, gross: 0};
-    rows.forEach((r) => { o.units += +r.units || 0; o.net += +r.net_lakh || 0; o.cost += +r.cost_lakh || 0; o.ret += +r.ret_units || 0; o.gross += +r.gross_units || 0; });
-    o.gp = o.net - o.cost; o.gpp = o.net ? o.gp / o.net : null; o.retp = o.gross ? o.ret / o.gross : null; return o; };
+  const sum = (rows) => { const o = {units: 0, net: 0, cost: 0, ret: 0, gross: 0, sp: 0, mrp: 0};
+    rows.forEach((r) => { o.units += +r.units || 0; o.net += +r.net_lakh || 0; o.cost += +r.cost_lakh || 0; o.ret += +r.ret_units || 0; o.gross += +r.gross_units || 0; o.sp += +r.sp_lakh || 0; o.mrp += +r.mrp_lakh || 0; });
+    o.gp = o.net - o.cost; o.gpp = o.net ? o.gp / o.net : null; o.retp = o.gross ? o.ret / o.gross : null; o.ofmrp = o.mrp > 0 ? o.sp / o.mrp : null; return o; };
   const sel = () => String((dash.params() || {}).coll || '');
   const isLot = (c) => { const M = ok('coll_meta'); return !!(c && M && M.some((m) => m.lot === c)); };
   const pick = (r, c) => !c || r.collection === c || r.lot === c;
@@ -40,6 +40,7 @@
     [['Net sales (₹ lakh)', t ? N2(t.net) : '—', 'Excl. GST, after cancellations and returns'],
       ['Realised GP (₹ lakh)', t ? N2(t.gp) : '—', 'Net sales − product cost of units kept'],
       ['Realised GP %', t ? PC(t.gpp) : '—', 'Blended, all channels and stores', t ? gcls(t.gpp) : ''],
+      ['Sold at % of MRP', t ? PC(t.ofmrp) : '—', 'Selling price incl. GST ÷ MRP; the rest is discount'],
       ['Units kept', t ? N0(t.units) : '—', 'After cancellations and returns'],
       ['Online return rate', on ? PC(on.retp) : '—', 'Returned and RTO units ÷ units shipped or open']].forEach(([k, v, s, c]) => {
       const tile = mk('div', 'lv-tile'); const val = mk('span', 'v' + (c ? ' ' + c : ''), v); tile.append(mk('span', 'k', k), val, mk('span', 's', s)); el.appendChild(tile); });
@@ -50,7 +51,7 @@
     const by = d3.group(G, (r) => r.collection), byLot = d3.group(G.filter((r) => r.lot), (r) => r.lot); const cur = sel();
     const line = (name, launch, styles, rows, cls) => { const t = sum(rows), w = sum(rows.filter((r) => r.group === 'Website')), mp = sum(rows.filter((r) => r.group === 'Marketplaces')), st = sum(rows.filter((r) => r.group === 'Stores' || r.group === 'Exhibition'));
       const tr = tb.insertRow(); if (cls) tr.className = cls;
-      [[name, 'l'], [launch, 'l'], [styles == null ? '' : N0(styles)], [N0(t.units)], [N2(t.net)], [N2(t.gp), t.gp < 0 ? 'bad' : ''], [PC(t.gpp), gcls(t.gpp)], [w.net ? PC(w.gpp) : '—', gcls(w.net ? w.gpp : null)], [mp.net ? PC(mp.gpp) : '—', gcls(mp.net ? mp.gpp : null)], [st.net ? PC(st.gpp) : '—', gcls(st.net ? st.gpp : null)]].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) k.split(' ').forEach((c) => td.classList.add(c)); });
+      [[name, 'l'], [launch, 'l'], [styles == null ? '' : N0(styles)], [N0(t.units)], [N2(t.net)], [N2(t.gp), t.gp < 0 ? 'bad' : ''], [PC(t.ofmrp)], [PC(t.gpp), gcls(t.gpp)], [w.net ? PC(w.gpp) : '—', gcls(w.net ? w.gpp : null)], [mp.net ? PC(mp.gpp) : '—', gcls(mp.net ? mp.gpp : null)], [st.net ? PC(st.gpp) : '—', gcls(st.net ? st.gpp : null)]].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) k.split(' ').forEach((c) => td.classList.add(c)); });
       return tr; };
     M.forEach((m) => { const key = m.lot || m.collection; const rows = (m.lot ? byLot.get(m.lot) : by.get(m.collection)) || []; if (!rows.length) return;
       const tr = line(m.lot ? '\u00a0\u00a0\u00a0↳ ' + m.lot : m.collection, launchOf(m), m.styles, rows, key === cur ? 'tot' : ''); tr.style.cursor = 'pointer'; tr.title = 'Show ' + key; tr.onclick = () => dash.setParams({coll: key === cur ? null : key}); });
@@ -61,7 +62,7 @@
     const R = rowsOf(); tb.replaceChildren(); if (!R) return;
     const all = sum(R);
     const line = (name, t, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls;
-      [[name, 'l'], [N0(t.units)], [N2(t.net)], [N2(t.cost)], [N2(t.gp), t.gp < 0 ? 'bad' : ''], [PC(t.gpp), gcls(t.gpp)], [all.net ? PC(t.net / all.net) : '—'], [t.gross ? PC(t.retp) : '—']].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) td.classList.add(k); }); };
+      [[name, 'l'], [N0(t.units)], [N2(t.net)], [N2(t.cost)], [N2(t.gp), t.gp < 0 ? 'bad' : ''], [PC(t.gpp), gcls(t.gpp)], [PC(t.ofmrp)], [all.net ? PC(t.net / all.net) : '—'], [t.gross ? PC(t.retp) : '—']].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) td.classList.add(k); }); };
     GORD.forEach((g) => { const rs = R.filter((r) => r.group === g); if (!rs.length) return;
       const chans = d3.groups(rs, (r) => r.channel).map(([c, v]) => [c, sum(v)]).filter(([, t]) => t.units || Math.abs(t.net) > 0.0005).sort((a, b) => b[1].net - a[1].net);
       if (!chans.length) return;
@@ -75,7 +76,7 @@
   dash.draw('coll-mon', (tb) => {
     const Mo = months(); tb.replaceChildren(); if (!Mo) return; const last = Mo.length ? Mo[Mo.length - 1].month : '';
     Mo.forEach((m) => { const tr = tb.insertRow(); 
-      [[mLab(m.month) + (m.month === last ? ' (to date)' : ''), 'l'], [N0(m.units)], [N2(m.net)], [N2(m.gp), m.gp < 0 ? 'bad' : ''], [PC(m.gpp), gcls(m.gpp)], [N2(m.runNet)], [N2(m.runGp)], [PC(m.runGpp), gcls(m.runGpp)]].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) td.classList.add(k); }); });
+      [[mLab(m.month) + (m.month === last ? ' (to date)' : ''), 'l'], [N0(m.units)], [N2(m.net)], [N2(m.gp), m.gp < 0 ? 'bad' : ''], [PC(m.gpp), gcls(m.gpp)], [PC(m.ofmrp)], [N2(m.runNet)], [N2(m.runGp)], [PC(m.runGpp), gcls(m.runGpp)]].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) td.classList.add(k); }); });
   });
   dash.draw('coll-run', (el) => {
     const Mo = months(); el.replaceChildren(); if (!Mo || !Mo.length) { el.textContent = '—'; return; }
@@ -111,7 +112,7 @@
     rows = rows.slice(0, 60);
     const g = (n_, c_) => (n_ ? (n_ - c_) / n_ : null);
     rows.forEach((r) => { const tr = tb.insertRow(); const gp = +r.net_lakh - +r.cost_lakh, gpp = g(+r.net_lakh, +r.cost_lakh), og = g(+r.online_net_lakh, +r.online_cost_lakh), sg = g(+r.store_net_lakh, +r.store_cost_lakh);
-      [[r.article, 'l'], [r.product || '', 'l w'], [isLot(c) ? '' : (r.lot || (c ? '' : r.collection)), 'l'], [N0(+r.units)], [N2(+r.net_lakh)], [N2(gp), gp < 0 ? 'bad' : ''], [PC(gpp), gcls(gpp)], [+r.online_net_lakh ? PC(og) : '—', gcls(+r.online_net_lakh ? og : null)], [+r.store_net_lakh ? PC(sg) : '—', gcls(+r.store_net_lakh ? sg : null)], [r.cost_basis || '', 'l']].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) k.split(' ').forEach((cc) => td.classList.add(cc)); }); });
+      [[r.article, 'l'], [r.product || '', 'l w'], [isLot(c) ? '' : (r.lot || (c ? '' : r.collection)), 'l'], [N0(+r.units)], [N2(+r.net_lakh)], [N2(gp), gp < 0 ? 'bad' : ''], [PC(gpp), gcls(gpp)], [+r.mrp_lakh > 0 ? PC(+r.sp_lakh / +r.mrp_lakh) : '—'], [+r.online_net_lakh ? PC(og) : '—', gcls(+r.online_net_lakh ? og : null)], [+r.store_net_lakh ? PC(sg) : '—', gcls(+r.store_net_lakh ? sg : null)], [r.cost_basis || '', 'l']].forEach(([x, k]) => { const td = tr.insertCell(); td.textContent = x; if (k) k.split(' ').forEach((cc) => td.classList.add(cc)); }); });
   });
   dash.draw('coll-sty-cnt', (el) => { const S = ok('coll_styles'), c = sel(); if (!S) { el.textContent = '—'; return; } const n = S.filter((r) => pick(r, c) && (+r.units > 0 || Math.abs(+r.net_lakh) > 0.0005)).length; el.textContent = n > 60 ? 'Top 60 of ' + n + ' styles' : n + ' styles'; });
   dash.draw('coll-cov', (el) => { const M = ok('coll_meta'), c = sel(); if (!M) { el.textContent = '—'; return; }
